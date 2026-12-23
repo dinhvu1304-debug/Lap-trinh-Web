@@ -60,7 +60,7 @@ try {
     $other = User::create(['name'=>'Other sample owner','email'=>'other-'.$tag.'@test.invalid','password'=>Str::random(30)]);
     $registry = app(Registry::class); $drafts = app(Drafts::class);
     $modules = array_map(fn($p)=>basename(dirname($p,2)),glob(base_path('Modules/*/Examples/Workflow.php')));
-    sort($modules); check(count($modules)===24,'24 domain examples discovered');
+    sort($modules); check($modules===['AI','Documents','Employees','Planning','Project','Sign','Timesheets'],'Employees integration examples discovered');
     foreach ($modules as $module) {
         Permission::firstOrCreate(['name'=>'access '.$module,'guard_name'=>'web']);
         $metadata=require base_path('Modules/'.$module.'/Config/config.php');
@@ -121,36 +121,36 @@ try {
         check(requestAs(null,'/modules/'.$slug.'/examples')->getStatusCode()===302,$module.': guest redirected');
         echo 'PASS: '.$module.' domain + version/queue/ACL/routes'.PHP_EOL;
     }
-    $other->givePermissionTo('access Accounting'); $other=$other->fresh();
+    $other->givePermissionTo('access Employees'); $other=$other->fresh();
     check(Illuminate\Support\Facades\Artisan::call('examples:grant',
-        ['email'=>$other->email,'module'=>'Sales'])===0,'targeted CLI permission grant');
-    check($other->fresh()->can('access Sales') && !$other->fresh()->is_super_admin,'grant is not super-admin promotion');
-    $account = Record::where('owner_id',$owner->id)->where('module','Accounting')->firstOrFail();
-    httpError(fn()=>$drafts->owned($other,'Accounting',$account->id),404,'cross-owner IDOR');
-    httpError(fn()=>$drafts->update($other,'Accounting',$account->id,1,'Unauthorized',[]),404,
+        ['email'=>$other->email,'module'=>'Planning'])===0,'targeted CLI permission grant');
+    check($other->fresh()->can('access Planning') && !$other->fresh()->is_super_admin,'grant is not super-admin promotion');
+    $account = Record::where('owner_id',$owner->id)->where('module','Employees')->firstOrFail();
+    httpError(fn()=>$drafts->owned($other,'Employees',$account->id),404,'cross-owner IDOR');
+    httpError(fn()=>$drafts->update($other,'Employees',$account->id,1,'Unauthorized',[]),404,
         'service authorizes owner before payload validation');
     $admin=User::create(['name'=>'Training admin verifier','email'=>'admin-'.$tag.'@test.invalid',
         'password'=>Str::random(30),'is_super_admin'=>true]);
-    httpError(fn()=>$drafts->owned($admin,'Accounting',$account->id),404,'super-admin does not bypass sandbox row ACL');
-    httpError(fn()=>$drafts->owned($owner,'Sales',$account->id),404,'cross-module IDOR');
-    httpError(fn()=>$drafts->owned($owner,'Accounting','not-a-uuid'),404,'invalid UUID rejected before DB cast');
-    check(requestAs($owner,'/modules/accounting/examples/records/'.$account->id.'/checks/not-a-uuid')->getStatusCode()===404,
+    httpError(fn()=>$drafts->owned($admin,'Employees',$account->id),404,'super-admin does not bypass sandbox row ACL');
+    httpError(fn()=>$drafts->owned($owner,'Planning',$account->id),404,'cross-module IDOR');
+    httpError(fn()=>$drafts->owned($owner,'Employees','not-a-uuid'),404,'invalid UUID rejected before DB cast');
+    check(requestAs($owner,'/modules/employees/examples/records/'.$account->id.'/checks/not-a-uuid')->getStatusCode()===404,
         'run route UUID constraint');
-    check(requestAs($other,'/modules/accounting/examples/records/'.$account->id)->getStatusCode()===404,'HTTP cross-owner show rejected');
-    check(requestAs($owner,'/modules/accounting/examples/records/'.$account->id.'/revisions/999999999999999')->getStatusCode()===404,
+    check(requestAs($other,'/modules/employees/examples/records/'.$account->id)->getStatusCode()===404,'HTTP cross-owner show rejected');
+    check(requestAs($owner,'/modules/employees/examples/records/'.$account->id.'/revisions/999999999999999')->getStatusCode()===404,
         'historical revision bounded before SQL cast');
     $immutable=$account->revisions()->where('revision',1)->firstOrFail();
     try { $immutable->update(['title'=>'Forbidden mutation']); throw new RuntimeException('Snapshot mutated'); }
     catch (LogicException $e) { check(true,'snapshot mutation rejected'); }
-    $sample=$registry->workflow('Accounting')->sample();
-    $blocked=$drafts->enqueue($owner,'Accounting',$account->id,$account->revision,(string)Str::uuid());
-    $owner->revokePermissionTo('access Accounting');
+    $sample=$registry->workflow('Employees')->sample();
+    $blocked=$drafts->enqueue($owner,'Employees',$account->id,$account->revision,(string)Str::uuid());
+    $owner->revokePermissionTo('access Employees');
     app()->call([new CheckDraft($blocked->id),'handle']);
     check($blocked->fresh()->status==='expired','permission revoked before worker');
-    $owner->givePermissionTo('access Accounting');
+    $owner->givePermissionTo('access Employees');
     // Đổi quyền NGAY TRONG lúc tính: kiểm tra đầu job là chưa đủ.
     // Test double chỉ ở đây, không thêm nhánh giả lập vào code production.
-    $real=$registry->workflow('Accounting');
+    $real=$registry->workflow('Employees');
     $double=new class($real, $owner->id) extends App\Training\Workflow {
         public function __construct(private App\Training\Workflow $real, private int $actor) {}
         public function title(): string { return $this->real->title(); }
@@ -158,45 +158,46 @@ try {
         public function rules(): array { return $this->real->rules(); }
         public function sample(): array { return $this->real->sample(); }
         public function evaluate(array $data): array {
-            User::findOrFail($this->actor)->revokePermissionTo('access Accounting');
+            User::findOrFail($this->actor)->revokePermissionTo('access Employees');
             return $this->real->evaluate($data);
         }
     };
-    app()->instance(Modules\Accounting\Examples\Workflow::class,$double);
+    app()->instance(Modules\Employees\Examples\Workflow::class,$double);
     try {
-        $during=$drafts->enqueue($owner,'Accounting',$account->id,$account->revision,(string)Str::uuid());
+        $during=$drafts->enqueue($owner,'Employees',$account->id,$account->revision,(string)Str::uuid());
         app()->call([new CheckDraft($during->id),'handle']);
         check($during->fresh()->status==='expired' && $during->fresh()->result===null,'permission revoked during evaluation');
     } finally {
-        app()->forgetInstance(Modules\Accounting\Examples\Workflow::class);
+        app()->forgetInstance(Modules\Employees\Examples\Workflow::class);
         // Test double đổi quyền qua User instance khác: bỏ relation cache trước restore.
-        $owner->refresh()->givePermissionTo('access Accounting');
+        $owner->refresh()->givePermissionTo('access Employees');
     }
-    $off=$drafts->enqueue($owner,'Accounting',$account->id,$account->revision,(string)Str::uuid());
-    SystemModule::where('code','Accounting')->update(['enabled'=>false]);
-    check(requestAs($owner,'/modules/accounting/examples')->getStatusCode()===404,'disabled module route');
+    $off=$drafts->enqueue($owner,'Employees',$account->id,$account->revision,(string)Str::uuid());
+    SystemModule::where('code','Employees')->update(['enabled'=>false]);
+    check(requestAs($owner,'/modules/employees/examples')->getStatusCode()===404,'disabled module route');
     app()->call([new CheckDraft($off->id),'handle']);
     check($off->fresh()->status==='expired','disabled module job');
-    SystemModule::where('code','Accounting')->update(['enabled'=>true]);
+    SystemModule::where('code','Employees')->update(['enabled'=>true]);
     // Same-origin escaped HTML. Chỉ assert raw payload không thực thi; không gọi browser/external API.
-    $xss=$drafts->create($owner,'Discuss','<script>alert(1)</script>',
-        ['message'=>'</textarea><script>alert(1)</script>','members'=>['alice']],(string)Str::uuid());
-    $html=requestAs($owner,'/modules/discuss/examples/records/'.$xss->id)->getContent();
+    $xss=$drafts->create($owner,'Employees','<script>alert(1)</script>',
+        [...$sample,'employee_ref'=>'</textarea><script>alert(1)</script>'],(string)Str::uuid());
+    $html=requestAs($owner,'/modules/employees/examples/records/'.$xss->id)->getContent();
     check(!str_contains($html,'<script>alert(1)</script>') && str_contains($html,'&lt;script&gt;'),'stored text escaped');
     check(!str_contains($html,'https://cdn.'),'teaching page has no remote CDN');
     check(FixedPoint::minor('0.10')+FixedPoint::minor('0.20')===30,'exact decimal arithmetic');
     check(FixedPoint::basisPoints(1,5000)===1,'half-up boundary');
     check(FixedPoint::display(-1)==='-0.01','negative result display');
     check(count(DependencyGraph::inspect(['A'],[['A','MISSING']])['issues'])===1,'unknown dependency');
-    invalid(fn()=>$registry->workflow('Sales')->validate(['valid_from'=>'2026-12-15','valid_until'=>'2026-12-31',
-        'lines'=>[['quantity'=>1,'unit_price'=>'1.00','discount_bps'=>0,'owner_id'=>1]]]),'nested key injection');
-    $base=$drafts->create($owner,'Accounting','Recovery probe',$sample,(string)Str::uuid());
-    $hung=$drafts->enqueue($owner,'Accounting',$base->id,1,(string)Str::uuid());
+    $forged=$sample;
+    $forged['checklist'][0]['owner_id']=1;
+    invalid(fn()=>$registry->workflow('Employees')->validate($forged),'nested key injection');
+    $base=$drafts->create($owner,'Employees','Recovery probe',$sample,(string)Str::uuid());
+    $hung=$drafts->enqueue($owner,'Employees',$base->id,1,(string)Str::uuid());
     Run::whereKey($hung->id)->update(['status'=>'running','updated_at'=>now()->subMinutes(4)]);
     Illuminate\Support\Facades\Artisan::call('examples:recover');
     check($hung->fresh()->status==='failed','stale lease recovery');
-    check(requestAs($owner,'/modules/accounting/examples/guide/technical')->getStatusCode()===200,'static guide allowlist');
-    check(requestAs($owner,'/modules/accounting/examples/guide/secret')->getStatusCode()===404,'no arbitrary guide path');
+    check(requestAs($owner,'/modules/employees/examples/guide/technical')->getStatusCode()===200,'static guide allowlist');
+    check(requestAs($owner,'/modules/employees/examples/guide/secret')->getStatusCode()===404,'no arbitrary guide path');
     // Image production cài --no-dev, không giả định có PHPUnit chỉ để assert.
     check(Http::recorded()->isEmpty(), 'no external HTTP');
     check(requestAs($owner,'/modules/ai')->getStatusCode()===200,'existing AI index still renders');
