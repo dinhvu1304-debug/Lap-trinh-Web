@@ -39,12 +39,12 @@ try {
     $other=User::create(['name'=>'Live outsider','email'=>'outside-'.$tag.'@test.invalid','password'=>$password]);$users[]=$other->id;
     $modules=array_map(fn($p)=>basename(dirname($p,2)),glob(base_path('Modules/*/Examples/Workflow.php')));sort($modules);
     foreach($modules as $module)$owner->givePermissionTo('access '.$module);
-    $other->givePermissionTo('access Employees');
+    $other->givePermissionTo('access Accounting');
     $registry=app(Registry::class);$drafts=app(Drafts::class);$original=Bus::getFacadeRoot();
     Bus::fake([CheckDraft::class]);
     DB::transaction(function()use($owner,$drafts,$registry){
-        $r=$drafts->create($owner,'Employees','After-commit probe',$registry->workflow('Employees')->sample(),(string)Str::uuid());
-        $drafts->enqueue($owner,'Employees',$r->id,1,(string)Str::uuid());
+        $r=$drafts->create($owner,'Accounting','After-commit probe',$registry->workflow('Accounting')->sample(),(string)Str::uuid());
+        $drafts->enqueue($owner,'Accounting',$r->id,1,(string)Str::uuid());
         verifyLive(Bus::dispatched(CheckDraft::class)->isEmpty(),'no dispatch before outer transaction commits');
     });
     verifyLive(Bus::dispatched(CheckDraft::class)->count()===1,'dispatch after commit exactly once for request');
@@ -62,41 +62,39 @@ try {
         usleep(250000);
     }while(microtime(true)<$until);
     $states=Run::whereIn('id',$runIds)->pluck('status','id')->all();
-    $expected=count($modules);
-    verifyLive($expected===7 && count($states)===$expected && count(array_filter($states,fn($s)=>$s==='passed'))===$expected,'all modules pass through real database queue/worker');
-    echo "PASS: $expected module jobs processed by examples-worker.\n";
+    verifyLive(count($states)===24 && count(array_filter($states,fn($s)=>$s==='passed'))===24,'24 modules pass through real database queue/worker');
+    echo "PASS: 24 module jobs processed by examples-worker.\n";
     $client=localClient();loginProbe($client,$owner,$password);
-    $prefix='/modules/employees/examples';
-    $page=$client->get($prefix);verifyLive($page->getStatusCode()===200,'real examples index');
+    $page=$client->get('/modules/accounting/examples');verifyLive($page->getStatusCode()===200,'real examples index');
     verifyLive(str_contains($page->getHeaderLine('Content-Security-Policy'), "connect-src 'self'")
         && str_contains($page->getHeaderLine('Cache-Control'),'no-store'),'teaching security/cache headers');
     $token=csrf((string)$page->getBody());$key=(string)Str::uuid();
-    $input=['title'=>'HTTP draft','payload'=>json_encode($registry->workflow('Employees')->sample()),'idempotency_key'=>$key];
-    verifyLive($client->post($prefix.'/records',['form_params'=>$input])->getStatusCode()===419,'CSRF rejects missing token in real server');
+    $input=['title'=>'HTTP draft','payload'=>json_encode($registry->workflow('Accounting')->sample()),'idempotency_key'=>$key];
+    verifyLive($client->post('/modules/accounting/examples/records',['form_params'=>$input])->getStatusCode()===419,'CSRF rejects missing token in real server');
     $input['_token']=$token;
-    verifyLive($client->post($prefix.'/records',['form_params'=>$input])->getStatusCode()===302,'real create POST');
-    verifyLive($client->post($prefix.'/records',['form_params'=>$input])->getStatusCode()===302,'replayed create POST');
+    verifyLive($client->post('/modules/accounting/examples/records',['form_params'=>$input])->getStatusCode()===302,'real create POST');
+    verifyLive($client->post('/modules/accounting/examples/records',['form_params'=>$input])->getStatusCode()===302,'replayed create POST');
     verifyLive(Record::where('owner_id',$owner->id)->where('idempotency_key',$key)->count()===1,'real HTTP creates one draft');
     $record=Record::where('owner_id',$owner->id)->where('idempotency_key',$key)->firstOrFail();
-    $show=$client->get($prefix.'/records/'.$record->id);
+    $show=$client->get('/modules/accounting/examples/records/'.$record->id);
     verifyLive($show->getStatusCode()===200,'real show');
-    verifyLive($client->get($prefix.'/records/'.$record->id.'/revisions/1')->getStatusCode()===200,
+    verifyLive($client->get('/modules/accounting/examples/records/'.$record->id.'/revisions/1')->getStatusCode()===200,
         'real immutable revision');
     $token=csrf((string)$show->getBody());
-    $stale=$client->put($prefix.'/records/'.$record->id,['form_params'=>['_token'=>$token,
+    $stale=$client->put('/modules/accounting/examples/records/'.$record->id,['form_params'=>['_token'=>$token,
         'title'=>'Stale tab','payload'=>$input['payload'],'revision'=>999]]);
     verifyLive($stale->getStatusCode()===409,'real stale revision conflict');
-    $check=$client->post($prefix.'/records/'.$record->id.'/checks',['form_params'=>[
+    $check=$client->post('/modules/accounting/examples/records/'.$record->id.'/checks',['form_params'=>[
         '_token'=>$token,'revision'=>1,'idempotency_key'=>(string)Str::uuid()]]);
     verifyLive($check->getStatusCode()===302,'real check POST');
     $run=$record->runs()->firstOrFail();$runIds[]=$run->id;$until=microtime(true)+12;
     do { $run->refresh();if($run->status==='passed')break;usleep(250000); }while(microtime(true)<$until);
-    $status=$client->get($prefix.'/records/'.$record->id.'/checks/'.$run->id,['headers'=>['Accept'=>'application/json']]);
+    $status=$client->get('/modules/accounting/examples/records/'.$record->id.'/checks/'.$run->id,['headers'=>['Accept'=>'application/json']]);
     $json=json_decode((string)$status->getBody(),true,512,JSON_THROW_ON_ERROR);
     verifyLive($status->getStatusCode()===200 && $json['status']==='passed' && !isset($json['run_token']),'real polling returns bounded result');
     $outsider=localClient();loginProbe($outsider,$other,$password);
-    verifyLive($outsider->get($prefix.'/records/'.$record->id)->getStatusCode()===404,'real HTTP blocks cross-owner IDOR');
-    verifyLive($outsider->get($prefix.'/records/'.$record->id.'/revisions/1')->getStatusCode()===404,
+    verifyLive($outsider->get('/modules/accounting/examples/records/'.$record->id)->getStatusCode()===404,'real HTTP blocks cross-owner IDOR');
+    verifyLive($outsider->get('/modules/accounting/examples/records/'.$record->id.'/revisions/1')->getStatusCode()===404,
         'real HTTP blocks cross-owner historical snapshot');
     verifyLive($client->get('/assets/training/examples.css')->getStatusCode()===200,'local CSS');
     verifyLive($client->get('/assets/training/examples.js')->getStatusCode()===200,'local JS');

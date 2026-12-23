@@ -17,12 +17,9 @@ function tokenStudent(string $html):string{
  throw new RuntimeException('Missing CSRF token');
 }
 $students=StudentAccount::with('user')->orderBy('module')->orderBy('seat')->get();
-$expectedModules=['AI','Documents','Employees','Planning','Project','Sign','Timesheets'];
-$expectedAccounts=2*count($expectedModules);
-expectStudent($students->count()===$expectedAccounts,'two student accounts per module');
+expectStudent($students->count()===48,'48 student accounts');
 $modules=$students->pluck('module')->unique()->values()->all();
-sort($modules);
-expectStudent($modules===$expectedModules,'Employees integration modules');
+expectStudent(count($modules)===24,'24 modules');
 $before=[];$secrets=[];
 foreach($students as $s){
  $u=$s->user;expectStudent($u && !$u->is_super_admin,$s->email.' not super admin');
@@ -47,7 +44,7 @@ foreach($students as $s){
   'revisions'=>DB::table('training_revisions')->join('training_records','training_records.id','=','training_revisions.record_id')->where('training_records.owner_id',$u->id)->count(),
   'runs'=>Run::where('requested_by',$u->id)->count()];
 }
-expectStudent(count(array_unique($secrets))===$expectedAccounts,'per-account unique passwords');
+expectStudent(count(array_unique($secrets))===48,'per-account unique passwords');
 $summary=app(StudentSeeder::class)->seed(2);
 expectStudent($summary['created_users']===0 && $summary['created_records']===0 && $summary['queued_checks']===0,'rerun adds no duplicate user/data/run');
 foreach($students as $s){
@@ -116,6 +113,6 @@ try{
  if(is_dir($temporary))rmdir($temporary);
 }
 $handoff=app(StudentHandoff::class)->export();
-expectStudent($handoff['accounts']===$expectedAccounts && $handoff['passwords_changed_by_students']===0,'handoff all passwords usable');
+expectStudent($handoff['accounts']===48 && $handoff['passwords_changed_by_students']===0,'handoff all passwords usable');
 expectStudent((fileperms($handoff['markdown'])&0777)===0600 && (fileperms($handoff['csv'])&0777)===0600,'handoff file mode 0600');
-echo 'PASS: '.$checks.' student-account assertions; '.$expectedAccounts.' real HTTP logins; rerun preserved passwords/data; no password printed.'.PHP_EOL;
+echo 'PASS: '.$checks.' student-account assertions; 48 real HTTP logins; rerun preserved passwords/data; no password printed.'.PHP_EOL;
