@@ -22,9 +22,7 @@ Tạo/sửa bản nháp có revision, kiểm tra nghiệp vụ qua queue `exampl
 
 Đã có [48 tài khoản sinh viên và dữ liệu chạy thử](STUDENT_ACCOUNTS.md), phân quyền theo module. Nhóm custom Odoo đọc [bộ tài liệu Odoo riêng](Odoo/README.md).
 Module AI đã có quản lý tài liệu, phiên bản, quyền đọc, đồ thị tri thức và hỏi đáp Qwen 2.5 có trích dẫn. Xem [hướng dẫn Module AI](Modules/AI/README.md) để sử dụng, vận hành và kiểm tra.
-
 Laravel 13 modular ERP starter. The first implementation includes a searchable app launcher, 24 discoverable module skeletons, a Super Admin module configuration page, database-backed module settings, multi-driver database configuration, and Docker Compose services. The local Compose setup serves Laravel directly so it does not need separate Nginx or Redis images from Docker Hub.
-
 ## Start locally with Docker
 
 1. Copy `.env.example` to `.env`.
