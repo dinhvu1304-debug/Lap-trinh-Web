@@ -1,17 +1,27 @@
-﻿# Lap-trinh-web - Helpdesk Project ERP Core
+# Lap-trinh-web - Helpdesk Project ERP Core
 Repository dự án môn Lập trình Web của nhóm. Dự án được phát triển dựa trên mã nguồn ERP Core do giảng viên cung cấp.
+# ERP Core
 
-**Tr╞░ß╗¢c khi ph├ít triß╗ân:** ─æß╗ìc [H╞░ß╗¢ng dß║½n kß╗╣ thuß║¡t custom ERP.Core](CUSTOMIZATION_GUIDE.md). Th├ánh vi├¬n l├ám tr├¬n fork; chß╗ë Leader ─æ╞░ß╗úc ghi v├á t├¡ch hß╗úp v├áo repo gß╗æc.
+**Trước khi phát triển:**
 
-Bß╗Ö y├¬u cß║ºu nghiß╗çp vß╗Ñ cho 24 ph├ón hß╗ç, gß╗ôm 168 main flow (120 nghiß╗çp vß╗Ñ + 48 AI tß╗▒ build model): [mß╗Ñc lß╗Ñc y├¬u cß║ºu ERP](REQUIREMENTS.md). Mß╗ùi ph├ón hß╗ç l╞░u mß╗Öt file REQUIREMENTS.md ri├¬ng trong Modules.
+Đọc [Hướng dẫn kỹ thuật custom ERP.Core](CUSTOMIZATION_GUIDE.md). Thành viên làm trên fork; chỉ Leader được ghi và tích hợp vào repo gốc.
 
-**Bß║»t buß╗Öc khi l├ám ph├ón hß╗ç:** [chuß║⌐n AI tß╗▒ build model](AI_REQUIREMENTS_STANDARD.md), [dß║½n chß╗⌐ng phß║ºn mß╗üm](REFERENCE_SOURCES.md), [hiß╗çn trß║íng triß╗ân khai](IMPLEMENTATION_AUDIT.md). Mß╗ùi ph├ón hß╗ç c├│ 7 luß╗ông, 2 task AI vß╗¢i huß║Ñn luyß╗çn/─æ├ính gi├í ri├¬ng.
+Bộ yêu cầu nghiệp vụ cho 24 phân hệ, gồm 168 main flow (120 nghiệp vụ + 48 AI tự build model): [mục lục yêu cầu ERP](REQUIREMENTS.md). Mỗi phân hệ lưu một file `REQUIREMENTS.md` riêng trong `Modules`.
 
-**─É├ú c├│ [T├¡nh n─âng mß║½u 24 module](STUDENT_EXAMPLES.md):** tß║ío/sß╗¡a bß║ún nh├íp c├│ revision, kiß╗âm tra nghiß╗çp vß╗Ñ qua queue `examples`, kß║┐t quß║ú v├á audit. Mß╗ùi `Modules/<Code>/Examples/` c├│ workflow vß╗¢i comment, README, fixtures v├á hß╗úp ─æß╗ông hai task AI ch╞░a huß║Ñn luyß╗çn.
+**Bắt buộc khi làm phân hệ:**
 
-─É├ú c├│ [48 t├ái khoß║ún sinh vi├¬n v├á dß╗» liß╗çu chß║íy thß╗¡](STUDENT_ACCOUNTS.md), ph├ón quyß╗ün theo module. Nh├│m custom Odoo ─æß╗ìc [bß╗Ö t├ái liß╗çu Odoo ri├¬ng](Odoo/README.md).
+- [Chuẩn AI tự build model](AI_REQUIREMENTS_STANDARD.md)
+- [Dẫn chứng phần mềm](REFERENCE_SOURCES.md)
+- [Hiện trạng triển khai](IMPLEMENTATION_AUDIT.md)
 
-Module AI ─æ├ú c├│ quß║ún l├╜ t├ái liß╗çu, phi├¬n bß║ún, quyß╗ün ─æß╗ìc, ─æß╗ô thß╗ï tri thß╗⌐c v├á hß╗Åi ─æ├íp Qwen 2.5 c├│ tr├¡ch dß║½n. Xem [h╞░ß╗¢ng dß║½n Module AI](Modules/AI/README.md) ─æß╗â sß╗¡ dß╗Ñng, vß║¡n h├ánh v├á kiß╗âm tra.
+Mỗi phân hệ có 7 luồng, 2 task AI với huấn luyện/đánh giá riêng.
+
+**Đã có [Tính năng mẫu 24 module](STUDENT_EXAMPLES.md):**
+
+Tạo/sửa bản nháp có revision, kiểm tra nghiệp vụ qua queue `examples`, kết quả và audit. Mỗi `Modules/<Code>/Examples/` có workflow với comment, README, fixtures và hợp đồng hai task AI chưa huấn luyện.
+
+Đã có [48 tài khoản sinh viên và dữ liệu chạy thử](STUDENT_ACCOUNTS.md), phân quyền theo module. Nhóm custom Odoo đọc [bộ tài liệu Odoo riêng](Odoo/README.md).
+Module AI đã có quản lý tài liệu, phiên bản, quyền đọc, đồ thị tri thức và hỏi đáp Qwen 2.5 có trích dẫn. Xem [hướng dẫn Module AI](Modules/AI/README.md) để sử dụng, vận hành và kiểm tra.
 
 Laravel 13 modular ERP starter. The first implementation includes a searchable app launcher, 24 discoverable module skeletons, a Super Admin module configuration page, database-backed module settings, multi-driver database configuration, and Docker Compose services. The local Compose setup serves Laravel directly so it does not need separate Nginx or Redis images from Docker Hub.
 
