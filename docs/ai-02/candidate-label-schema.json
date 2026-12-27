@@ -1,0 +1,36 @@
+{
+  "schema_version": "0.1.0-draft",
+  "task": "solution_retrieval_rerank",
+  "query_context": {
+    "ticket_id": "string",
+    "title": "string",
+    "body": "string",
+    "product_code": "string|null",
+    "product_version": "string|null",
+    "category": "string|null",
+    "snapshot_hash": "string",
+    "acl_context": {
+      "user_id": "string",
+      "roles": ["string"],
+      "tenant_id": "string|null"
+    }
+  },
+  "candidate": {
+    "candidate_id": "string",
+    "source_type": "knowledge|resolved_case",
+    "doc_id": "string",
+    "version": "string",
+    "is_active": "boolean",
+    "acl_tags": ["string"],
+    "title": "string",
+    "snippet": "string"
+  },
+  "relevance_label": {
+    "score": "0|1|2",
+    "is_hard_negative": "boolean",
+    "hard_negative_reason": "version_mismatch|deprecated_doc|lexical_trap|acl_mismatch|none",
+    "is_no_match": "boolean",
+    "is_cold_start": "boolean",
+    "annotated_by": "string|null"
+  }
+}
