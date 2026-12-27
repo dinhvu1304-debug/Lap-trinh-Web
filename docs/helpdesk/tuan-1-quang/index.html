@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helpdesk · Demo Tuần 1</title>
+<style>
+:root{font:15px/1.55 system-ui,sans-serif;color:#17263a;background:#f2f5fa;--blue:#2454d1;--line:#dce4ef}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:#122440;color:white;padding:16px max(20px,calc((100vw - 1260px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+header strong{font-size:20px}
+header small{color:#c3d3ed;margin-left:12px}
+main{max-width:1300px;margin:auto;padding:28px 20px}
+h1,h2,h3,p{margin:0 0 10px}
+h1{font-size:27px;letter-spacing:-.03em}
+h2{font-size:22px}
+h3{font-size:16px}
+.muted{color:#53657b}
+.layout{display:grid;grid-template-columns:minmax(300px, 4fr) minmax(420px, 6fr);gap:18px;align-items:start;margin-top:20px}
+.card{border:1px solid var(--line);background:white;border-radius:14px;padding:20px;min-width:0}
+.filters,.actions,.meta,.role,.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.filters{margin:14px 0}
+input,select,textarea,button{font:inherit;border:1px solid #a9b8cc;border-radius:7px;background:white;color:#17263a;padding:8px 10px}
+button,select{cursor:pointer}
+input[type=search],textarea{width:100%}
+textarea{resize:vertical;min-height:88px;margin-top:8px}
+.primary{background:var(--blue);border-color:var(--blue);color:white;font-weight:600}
+button:hover{border-color:var(--blue)}
+:focus-visible{outline:3px solid #6389ee;outline-offset:2px}
+.list{list-style:none;padding:0;margin:0}
+.ticket{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px}
+.ticket[aria-current=true]{background:#edf2ff;border-color:#6f91ec}
+.ticket strong,.ticket small{display:block}
+.ticket small{color:#51617a}
+.meta{margin:10px 0 14px}
+.tag{font-size:13px;background:#ebf0f8;border-radius:5px;padding:2px 8px}
+.clocks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
+.clock{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:4px}
+progress{width:100%;accent-color:var(--blue)}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.timeline{padding:0;list-style:none;display:grid;gap:9px}
+.timeline li{border-left:3px solid #92a9e1;background:#f1f5ff;padding:9px 11px;overflow-wrap:anywhere}
+.timeline .private{border-color:#bf8615;background:#fff4d9}
+.timeline .event{border-color:#9eb3b0;background:#f2f6f6}
+.timeline small{display:block;color:#435674}
+.message{white-space:pre-wrap}
+[hidden]{display:none!important}
+#notice{margin-top:9px;min-height:1.5em;color:#9b2c22}
+#reason-wrap{display:block;margin:12px 0 0}
+@media(max-width:800px){.layout{grid-template-columns:1fr}header small{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><strong>Helpdesk</strong><small>Tuần 1 · Võ Vinh Quang</small></div>
+  <label class="role">Vai trò demo
+    <select id="role"><option value="agent">Nhân viên</option><option value="requester">Khách hàng A</option></select>
+  </label>
+</header>
+<main>
+  <h1>Phiếu hỗ trợ</h1>
+  <p class="muted">Dữ liệu giả lập cho MF-03, MF-04 và MF-05. Tải lại trang để đặt lại bản demo.</p>
+  <div class="layout">
+    <section class="card" aria-labelledby="list-heading">
+      <h2 id="list-heading">Danh sách ticket</h2>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Tìm mã hoặc tiêu đề" aria-label="Tìm mã hoặc tiêu đề">
+        <select id="status" aria-label="Lọc trạng thái">
+          <option value="">Mọi trạng thái</option>
+          <option>Đang xử lý</option><option>Chờ khách</option><option>Đã giải quyết</option><option>Đã đóng</option>
+        </select>
+        <select id="priority" aria-label="Lọc mức ưu tiên">
+          <option value="">Mọi mức ưu tiên</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option>
+        </select>
+      </div>
+      <ul id="ticket-list" class="list"></ul>
+    </section>
+    <section class="card" aria-label="Chi tiết ticket">
+      <p id="empty" hidden>Không có ticket phù hợp với bộ lọc.</p>
+      <div id="detail">
+        <h2 id="title"></h2>
+        <div id="meta" class="meta"></div>
+        <p id="description"></p>
+        <div id="sla">
+          <hr>
+          <h3>SLA minh họa</h3>
+          <p class="muted">Ảnh chụp giả lập lúc 08:30, giờ Việt Nam. Các mốc chờ G0 xác nhận.</p>
+          <div id="clocks" class="clocks"></div>
+        </div>
+        <hr>
+        <h3>Trao đổi và lịch sử</h3>
+        <ul id="timeline" class="timeline"></ul>
+        <form id="compose">
+          <label for="visibility">Loại trao đổi</label>
+          <select id="visibility">
+            <option value="public">Phản hồi công khai</option>
+            <option value="private">Ghi chú nội bộ</option>
+            <option value="request">Yêu cầu khách bổ sung</option>
+          </select>
+          <textarea id="message" maxlength="1000" placeholder="Nhập nội dung trao đổi" aria-label="Nội dung trao đổi"></textarea>
+          <button class="primary" type="submit">Gửi nội dung</button>
+        </form>
+        <form id="workflow" hidden>
+          <hr>
+          <h3>Chuyển trạng thái</h3>
+          <label id="reason-wrap" for="reason"></label>
+          <textarea id="reason" maxlength="1000"></textarea>
+          <button id="transition" type="submit"></button>
+        </form>
+      </div>
+      <p id="notice" role="status"></p>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+
+const tickets = [
+  { id: "HD-001", title: "Không đăng nhập được", customer: "A", priority: "P1", assignee: "Minh",
+    status: "Đang xử lý", description: "Khách hàng gặp lỗi khi đăng nhập cổng dịch vụ.",
+    response: 50, resolution: 6, responseDeadline: "09:00 hôm nay", resolutionDeadline: "17:00 hôm nay",
+    timeline: [{ kind: "public", author: "Khách hàng A", text: "Tôi đăng nhập lại thì vẫn gặp lỗi." },
+      { kind: "private", author: "Nhân viên", text: "Cần đối chiếu nhật ký đăng nhập nội bộ." }] },
+  { id: "HD-002", title: "Hỏi cách xuất báo cáo", customer: "B", priority: "P2", assignee: "Linh",
+    status: "Chờ khách", description: "Khách cần hướng dẫn xuất báo cáo theo tháng.",
+    responded: true, resolution: 25, resolutionDeadline: "15:00 ngày mai",
+    timeline: [{ kind: "public", author: "Nhân viên", text: "Bạn cần xuất báo cáo của tháng nào?" }] },
+  { id: "HD-003", title: "Lỗi cập nhật hồ sơ", customer: "A", priority: "P3", assignee: "Minh",
+    status: "Đã giải quyết", description: "Trang hồ sơ báo lỗi khi lưu số điện thoại.",
+    responded: true, resolution: 20, resolutionDeadline: "17:00 thứ Sáu",
+    timeline: [{ kind: "public", author: "Nhân viên", text: "Đã cập nhật phần kiểm tra định dạng số điện thoại." },
+      { kind: "event", author: "Nhân viên", text: "Đang xử lý → Đã giải quyết" }] }
+];
+
+const element = id => document.getElementById(id);
+const isAgent = () => element("role").value === "agent";
+let selected = "HD-001";
+const activeTicket = () => visibleTickets().find(ticket => ticket.id === selected);
+
+function node(tag, text, className = "") {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+
+function visibleTickets() {
+  const query = element("search").value.trim().toLocaleLowerCase("vi");
+  return tickets.filter(ticket =>
+    (isAgent() || ticket.customer === "A") &&
+    (!element("status").value || ticket.status === element("status").value) &&
+    (!element("priority").value || ticket.priority === element("priority").value) &&
+    (ticket.id + " " + ticket.title).toLocaleLowerCase("vi").includes(query)
+  );
+}
+
+function stateAction(ticket, agent) {
+  if (agent && ticket.status === "Đang xử lý") {
+    return { to: "Đã giải quyết", label: "Đánh dấu đã giải quyết", prompt: "Kết quả giải quyết" };
+  }
+  if (ticket.status === "Đã giải quyết") {
+    return agent
+      ? { to: "Đã đóng", label: "Đóng ticket", prompt: "Lý do đóng" }
+      : { to: "Đang xử lý", label: "Báo kết quả chưa đạt", prompt: "Lý do tiếp tục xử lý" };
+  }
+  if (ticket.status === "Đã đóng") {
+    return { to: "Đang xử lý", label: "Mở lại ticket", prompt: "Lý do mở lại cùng vấn đề" };
+  }
+  return null;
+}
+
+function changeStatus(ticket, to, reason) {
+  const from = ticket.status;
+  if (to === "Đã giải quyết") ticket.responded = true;
+  if (to === "Đang xử lý" && ["Đã đóng", "Đã giải quyết"].includes(from)) {
+    ticket.resolution = 0;
+    ticket.resolutionDeadline = "";
+  }
+  ticket.status = to;
+  ticket.timeline.push({
+    kind: "event", author: actor(), text: from + " → " + to + (reason ? " · " + reason : "")
+  });
+}
+
+function actor() {
+  return isAgent() ? "Nhân viên" : "Khách hàng A";
+}
+
+function clock(label, percent, status, deadline) {
+  const card = node("div", "", "clock");
+  card.append(node("strong", label), node("small", status + (deadline ? " · " + deadline : "")));
+  if (Number.isFinite(percent)) {
+    const meter = node("progress", "");
+    meter.value = percent;
+    meter.max = 100;
+    meter.setAttribute("aria-label", label + " " + percent + "%");
+    card.append(meter, node("small", percent + "% thời lượng minh họa"));
+  }
+  return card;
+}
+
+function render() {
+  const visible = visibleTickets();
+  if (!visible.some(ticket => ticket.id === selected)) selected = visible[0]?.id;
+  const ticket = activeTicket();
+  element("ticket-list").replaceChildren(...visible.map(item => {
+    const button = node("button", "", "ticket");
+    button.type = "button";
+    button.setAttribute("aria-current", String(item.id === selected));
+    button.append(node("strong", item.id + " · " + item.title),
+      node("small", item.priority + " · " + item.status + " · " + item.assignee));
+    button.addEventListener("click", () => { selected = item.id; resetDraft(); render(); });
+    const row = node("li", "");
+    row.append(button);
+    return row;
+  }));
+  element("detail").hidden = !ticket;
+  element("empty").hidden = Boolean(ticket);
+  if (!ticket) return;
+
+  element("title").textContent = ticket.id + " · " + ticket.title;
+  element("description").textContent = ticket.description;
+  element("meta").replaceChildren(...[ticket.status, ticket.priority, "Phụ trách: " + ticket.assignee]
+    .map(value => node("span", value, "tag")));
+
+  element("sla").hidden = !isAgent();
+  const paused = ticket.status === "Chờ khách";
+  const complete = ["Đã đóng", "Đã giải quyết"].includes(ticket.status);
+  element("clocks").replaceChildren(
+    clock("Phản hồi", ticket.response, ticket.responded ? "Đã phản hồi" : "Đang theo dõi",
+      ticket.responded ? "" : ticket.responseDeadline),
+    clock("Giải quyết", ticket.resolution,
+      complete ? "Đã giải quyết" : paused ? "Tạm dừng" : "Đang theo dõi",
+      complete || paused ? "" : ticket.resolutionDeadline)
+  );
+
+  const messages = ticket.timeline.filter(entry => isAgent() || entry.kind === "public");
+  const labels = { public: "Công khai", private: "Nội bộ", event: "Trạng thái" };
+  element("timeline").replaceChildren(...messages.map(entry => {
+    const row = node("li", "", entry.kind);
+    row.append(node("small", labels[entry.kind] + " · " + entry.author), node("div", entry.text, "message"));
+    return row;
+  }));
+  element("visibility").disabled = !isAgent();
+  element("visibility").options[2].disabled = ticket.status !== "Đang xử lý";
+  if (element("visibility").selectedOptions[0].disabled) element("visibility").value = "public";
+  element("compose").hidden = complete || (paused && isAgent());
+
+  const next = stateAction(ticket, isAgent());
+  element("workflow").hidden = !next;
+  if (next) {
+    element("reason-wrap").textContent = next.prompt;
+    element("reason").placeholder = next.prompt;
+    element("transition").textContent = next.label;
+  }
+}
+
+function resetDraft() {
+  element("compose").reset();
+  element("workflow").reset();
+  element("notice").textContent = "";
+}
+
+function show(message) {
+  element("notice").textContent = message;
+}
+
+element("compose").addEventListener("submit", event => {
+  event.preventDefault();
+  const ticket = activeTicket();
+  if (!ticket || element("compose").hidden) return;
+  const value = element("message").value.trim();
+  if (!value) { show("Nhập nội dung trước khi gửi."); return; }
+  const option = isAgent() ? element("visibility").value : "public";
+  if (option === "request" && ticket.status !== "Đang xử lý") return;
+  ticket.timeline.push({ kind: option === "private" ? "private" : "public", author: actor(), text: value });
+  if (isAgent() && option !== "private") ticket.responded = true;
+  if (option === "request") changeStatus(ticket, "Chờ khách", "");
+  if (!isAgent() && ticket.status === "Chờ khách") changeStatus(ticket, "Đang xử lý", "");
+  resetDraft();
+  render();
+  show("Đã lưu trao đổi trong phiên demo.");
+});
+
+element("workflow").addEventListener("submit", event => {
+  event.preventDefault();
+  const ticket = activeTicket();
+  const next = ticket && stateAction(ticket, isAgent());
+  if (!next) return;
+  const reason = element("reason").value.trim();
+  if (!reason) { show("Cần nhập " + next.prompt.toLocaleLowerCase("vi") + "."); return; }
+  changeStatus(ticket, next.to, reason);
+  if (next.to === "Đã giải quyết") ticket.timeline.push({ kind: "public", author: actor(), text: reason });
+  resetDraft();
+  render();
+  show(ticket.id + " đã chuyển sang " + next.to + ".");
+});
+
+element("search").addEventListener("input", () => { resetDraft(); render(); });
+for (const id of ["status", "priority", "role"]) {
+  element(id).addEventListener("change", () => { resetDraft(); render(); });
+}
+render();
+</script>
+</body>
+</html>
