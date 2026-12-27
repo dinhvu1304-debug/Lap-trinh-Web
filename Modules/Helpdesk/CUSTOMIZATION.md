@@ -1,11 +1,11 @@
 # Khai báo custom Helpdesk
 
 - **Mã thay đổi / người phụ trách:** G0 Helpdesk / Nguyễn Văn Quân (nhóm trưởng, backend lead, system integration).
-- **Trạng thái:** Baseline policy G0 được nhóm xác nhận qua TV1 ngày 27/12/2026; biên bản chính thức chưa đính kèm. ERD/API vẫn là draft, chưa phải migration hoặc API đã triển khai.
+- **Trạng thái:** Hồ sơ thiết kế G0 do TV1 chuẩn bị để nhóm review/nộp; baseline của sáu chủ đề policy được ghi theo xác nhận nhóm ngày 27/12/2026, trong đó phạm vi reopen còn một phần OPEN. Biên bản chính thức chưa đính kèm. ERD/API là thiết kế logic, chưa phải migration hoặc API đã triển khai.
 - **FR, MF, AC liên quan:** HLP-FR-01..07, HLP-MF-01..07, HLP-AC-01..07; chi tiết tại [REQUIREMENTS.md](REQUIREMENTS.md).
 - **Phần mềm tham khảo:** Odoo 18 Helpdesk, theo registry và giới hạn tại mục 11 của [REQUIREMENTS.md](REQUIREMENTS.md). Nguồn tham khảo không được dùng để tự suy ra policy còn thiếu.
 - **Vai trò, permission, phạm vi doanh nghiệp/bản ghi:** Ma trận bên dưới; quyền chi tiết và phạm vi record còn cần nhóm/chủ nghiệp vụ phê duyệt.
-- **Bảng dữ liệu, khóa, trạng thái, unique/index, dữ liệu gốc thuộc module nào:** ERD và từ điển dữ liệu logic bên dưới; chưa phải migration.
+- **Bảng dữ liệu, khóa, trạng thái, unique/index, dữ liệu gốc thuộc module nào:** ERD và Data Dictionary logic bên dưới; chưa phải schema vật lý/migration.
 - **Migration mới, chuyển đổi dữ liệu cũ, phục hồi và tương thích phiên bản:** Chưa tạo. Chỉ thiết kế migration sau khi ERD, quyền và policy được duyệt.
 - **Service, event/job, queue, timeout, retry, idempotency:** Hợp đồng draft bên dưới; thời hạn/retry cụ thể cần cấu hình và kiểm thử ở các gate sau.
 - **Config/env mới, giá trị mặc định; không ghi secret:** Chưa chốt.
@@ -13,7 +13,7 @@
 - **Kiểm tra ánh xạ từng AC, dữ liệu kiểm tra và kết quả:** Ma trận truy vết bên dưới; kết quả kiểm thử chưa có vì chưa triển khai Ticket Core.
 - **Cách triển khai, smoke test và khôi phục:** Chưa áp dụng; lập runbook và kiểm tra clean-checkout ở G4.
 - **Nếu có AI:** Hai task HLP-AI-01 và HLP-AI-02 có hợp đồng tại [ai_contract.json](Examples/ai_contract.json); Quân phụ trách hợp đồng tích hợp, ACL/version và job lifecycle. Model, checkpoint, baseline/ablation và kết quả do thành viên AI bàn giao; hiện chưa được triển khai.
-- **Người review / Leader tích hợp / PR:** Nhóm Helpdesk review G0; Quân điều phối review và tích hợp theo [CUSTOMIZATION_GUIDE.md](../../CUSTOMIZATION_GUIDE.md). PR chưa tạo.
+- **Người review / Leader tích hợp / PR:** Người duyệt cụ thể cần ghi theo biên bản. Quân điều phối review và tích hợp theo [CUSTOMIZATION_GUIDE.md](../../CUSTOMIZATION_GUIDE.md). PR chưa tạo.
 
 ## 1. Phạm vi và hiện trạng
 
@@ -48,11 +48,11 @@ TV1 xác nhận nhóm đã duyệt baseline dưới đây ngày 27/12/2026. Biê
 | Private Note | Requester bị cấm; support/team lead cùng phạm vi đọc/ghi; hạn chế channel theo mục 3.1. | ACL backend, API serialization, email, file/export và background jobs. | APPROVED theo xác nhận TV1 ngày 2026-12-27; biên bản chính thức chưa đính kèm |
 | Reopen Policy | Cùng ticket trong 5 ngày làm việc, có lý do; phần phạm vi còn lại ghi ở mục 3.1. | State transition, reason, lịch sử và SLA instance mới/tiếp tục. | APPROVED một phần theo xác nhận TV1 ngày 2026-12-27; phần còn lại OPEN |
 
-Các quyết định trên được ghi từ xác nhận của TV1 về kết quả nhóm; đính kèm biên bản và danh sách người duyệt trước nghiệm thu cuối. Nguồn tham khảo phần mềm không tự phê duyệt thay nhóm.
+Các quyết định trên được ghi từ xác nhận của TV1 về kết quả nhóm, không thay thế biên bản chính thức. Trước khi tuyên bố G0 được nhóm nghiệm thu, đính kèm biên bản và danh sách người duyệt. Nguồn tham khảo phần mềm không tự phê duyệt thay nhóm.
 
 ### 3.1. Baseline nhóm đã xác nhận
 
-Các giá trị dưới đây được ghi theo xác nhận của TV1 rằng nhóm đã duyệt chúng ngày 27/12/2026. Biên bản chính thức chưa đính kèm. Mục nào chưa được quyết định cụ thể vẫn ghi OPEN; baseline giờ/ngưỡng này chỉ phục vụ demo học phần, không phải cam kết dịch vụ thực tế.
+Các giá trị dưới đây được ghi theo xác nhận của TV1 rằng nhóm đã duyệt chúng ngày 27/12/2026. Biên bản chính thức chưa đính kèm. Baseline giờ/ngưỡng này chỉ phục vụ đồ án, không phải cam kết dịch vụ thực tế. Phần ghi OPEN là chi tiết triển khai chưa được quyết định; không tự suy diễn thành policy.
 
 | Quyết định | Baseline đã xác nhận | Chi tiết còn OPEN | Ca kiểm thử nghiệm thu tối thiểu |
 | --- | --- | --- | --- |
@@ -64,6 +64,15 @@ Các giá trị dưới đây được ghi theo xác nhận của TV1 rằng nh�
 | Reopen Policy | Cùng vấn đề reopen trên ticket cũ trong 5 ngày làm việc, bắt buộc lý do. | Actor/trạng thái được reopen; mốc bắt đầu tính 5 ngày; SLA sau reopen; xử lý yêu cầu quá cửa sổ. | Reopen trong biên 5 ngày giữ ticket/history; thiếu lý do bị từ chối; test đúng ranh giới 5 ngày; không ghi đè SLA/resolution cũ. |
 
 **Quy tắc baseline:** các giá trị được nhóm xác nhận nằm ở mục 3.1. Chi tiết tại cột OPEN chưa được quyết định và không được suy ra từ baseline; chốt chúng trước khi khóa phần ERD/API có liên quan. Bổ sung biên bản chính thức, người duyệt và test ID trước nghiệm thu.
+
+| Test ID dự kiến | Policy | Kiểm chứng chính | Trạng thái |
+|---|---|---|---|
+| G0-POL-01 | Taxonomy | Multi-label đúng version; queue độc lập; AI không tự xác nhận nhãn. | Chưa chạy |
+| G0-POL-02 | SLA Calendar | Tính business-hours qua giờ mở cửa/nghỉ trưa/cuối tuần/ngày lễ theo policy version. | Chưa chạy |
+| G0-POL-03 | Pause/Escalation | Pause/resume đúng trigger; mốc 50/80/100 đúng recipient; retry không gửi trùng. | Chưa chạy |
+| G0-POL-04 | Priority | P1–P4 validation; chỉ actor được phép đặt/override; AI không tự đổi. | Chưa chạy |
+| G0-POL-05 | Private Note | Requester không đọc được qua API/URL/attachment/email/export; ACL recheck trước job. | Chưa chạy |
+| G0-POL-06 | Reopen | Reopen trong cửa sổ 5 ngày có lý do, giữ lịch sử cũ; các chi tiết OPEN được test sau khi chốt. | Chưa chạy |
 
 ### 3.2. Nội dung đã xác định từ yêu cầu hiện có
 
@@ -106,9 +115,16 @@ erDiagram
     HELPDESK_TICKETS ||--o{ HELPDESK_STATUS_EVENTS : records
     HELPDESK_TICKETS ||--o{ HELPDESK_SLA_EVENTS : tracks
     HELPDESK_SLA_POLICIES ||--o{ HELPDESK_SLA_EVENTS : versions
+    HELPDESK_TICKETS ||--o{ HELPDESK_SLA_CYCLES : has_cycles
+    HELPDESK_SLA_POLICIES ||--o{ HELPDESK_SLA_CYCLES : applied_policy
+    HELPDESK_SLA_CYCLES ||--o{ HELPDESK_SLA_EVENTS : records
     HELPDESK_TAXONOMY_VERSIONS ||--o{ HELPDESK_TAXONOMY_LABELS : contains
     HELPDESK_TICKETS ||--o{ HELPDESK_TICKET_LABELS : classified_as
     HELPDESK_TAXONOMY_LABELS ||--o{ HELPDESK_TICKET_LABELS : applied_label
+    HELPDESK_TICKETS ||--o{ AI_SERVICE_RUNS : requests
+    AI_SERVICE_RUNS ||--o{ AI_SERVICE_SUGGESTIONS : produces
+    HELPDESK_TICKETS ||--o{ HELPDESK_AI_DECISIONS : records
+    AI_SERVICE_SUGGESTIONS ||--o{ HELPDESK_AI_DECISIONS : decided_for
 ```
 
 `USERS` là danh tính dùng chung. Customer/service, file/document, team và queue là tham chiếu hoặc phụ thuộc cần hợp đồng module tương ứng; ERD vật lý chưa khẳng định chúng tồn tại trong schema hiện tại.
@@ -124,9 +140,20 @@ erDiagram
 | HelpdeskAttachmentRef | `id`, `ticket_id`, `message_id`, `document_ref` hoặc storage reference, `uploaded_by`, metadata đã kiểm tra. | Tải file luôn tái kiểm tra ACL; giới hạn loại/kích thước cần cấu hình được duyệt; không lưu file nhạy cảm trong repo. |
 | HelpdeskStatusEvent | `id`, `ticket_id`, `from_status`, `to_status`, `actor_id`, `reason`, `ticket_version`, `created_at`. | Append-only; transition phải qua validator và quyền; giữ lý do đóng/mở lại; transaction cùng thay đổi trạng thái. |
 | HelpdeskSlaPolicy | `id`, `policy_key`, `version`, `timezone`, `weekly_schedule`, `holiday_calendar_ref`, `targets_by_priority`, `escalation_thresholds`, `effective_from`, `effective_to`, `approved_by`. | Giá trị baseline theo mục 3.1; chỉ policy đã duyệt được áp dụng; không sửa snapshot đang được ticket tham chiếu. Cách quản lý holiday calendar còn OPEN. |
-| HelpdeskSlaEvent | `id`, `ticket_id`, `policy_id`, `event_type`, `occurred_at`, `actor_id`, `idempotency_key`, metadata. | Lưu vết start/pause/resume/deadline/escalation; unique chống phát lại cùng tác vụ; mọi tính toán truy về policy version. |
+| HelpdeskSlaCycle | `id`, `ticket_id`, `policy_id`, `cycle_no`, `started_at`, `completed_at`, `status`. | Gắn một lần áp dụng policy bất biến vào một SLA cycle; reopen không ghi đè cycle cũ; quy tắc cycle khi reopen còn OPEN. |
+| HelpdeskSlaEvent | `id`, `sla_cycle_id`, `clock_type` (`first_response`/`resolution`), `event_type`, `occurred_at`, `actor_id`, `idempotency_key`, metadata. | Lưu start/pause/resume/target_met/breach/escalation; unique chống phát lại cùng cycle-clock-milestone; mọi phép tính truy về policy version. |
+| AI service run/suggestion | Thuộc AI service theo contract; Helpdesk chỉ tham chiếu `run_id`/suggestion ID cùng ticket/version cần thiết. | AI service sở hữu job/model/output; Helpdesk kiểm tra ticket ACL/version khi request, đọc kết quả và apply; không tạo bản sao output/source trái ownership. |
+| HelpdeskAiDecision | `id`, `ticket_id`, `run_id`, `suggestion_id`, `decision`, `actor_id`, `reason`, `ticket_version`, `created_at`. | Helpdesk lưu quyết định nghiệp vụ và audit; accept chỉ sau validator + ACL/version recheck; reject/abstain không mutation ticket. |
 
 Taxonomy/priority baseline đã được nhóm xác nhận tại mục 3; physical schema, taxonomy/version governance, state transitions, CRM contract và SLA behavior sau reopen vẫn cần hoàn thiện/review trước migration. Lưu nhãn dưới dạng quan hệ nhiều-nhiều theo taxonomy version, không dùng một `category_ref` đơn cho taxonomy đa nhãn. Không dùng database `ENUM` cho giá trị nghiệp vụ cần mở rộng; chọn kiểu/cấu trúc phù hợp chuẩn đa hệ quản trị của dự án.
+
+### 5.1. State và SLA clock contract
+
+- Trạng thái nghiệp vụ nền: `new`, `assigned`, `in_progress`, `waiting_for_requester`, `resolved`, `closed`. Mọi chuyển trạng thái phải qua transition service; danh sách transition hợp lệ được TV1/TV2 kiểm tra cùng MF trước migration.
+- SLA lưu riêng hai clock: `first_response` và `resolution`, cả hai đo theo business calendar/policy version. Targets P1–P4 lấy từ mục 3.1.
+- `waiting_for_requester` chỉ pause theo điều kiện đã duyệt: đã có public request; resume khi requester gửi public reply. Đổi assignee, private note và thời gian ngoài lịch không tự tạo pause.
+- Event cùng hiệu ứng dùng idempotency key/unique constraint. Job retry không được gửi cùng milestone lần hai.
+- Các mốc bắt đầu/dừng chính xác của clock và chu kỳ SLA sau reopen vẫn là open issue; không viết migration/công thức deadline dựa trên giả định chưa chốt.
 
 ## 6. API contract draft
 
@@ -154,6 +181,20 @@ Các URI dưới đây là đề xuất cho review, chưa được coi là route
 - Lỗi validation, unauthorized, forbidden/not found, conflict và dependency unavailable cần response nhất quán theo chuẩn lõi; không trả lỗi giả thành công. Chính sách ẩn record ngoài phạm vi bằng `404` hay trả `403` cần thống nhất.
 - AI suggestion có `run_id`, task, ticket/version snapshot, model/schema version, trạng thái, output có nguồn và quyết định accept/reject. Shape chi tiết dùng hợp đồng chung của AI; payload không được làm thay đổi status/assignment/SLA trước khi người có quyền xác nhận.
 
+#### Hợp đồng tích hợp AI dùng chung
+
+Helpdesk là nguồn dữ liệu ticket và quyết định nghiệp vụ; AI là producer của gợi ý. Contract dưới đây là ranh giới tích hợp draft để TV1/TV3/TV4 review, không thay thế schema task-specific trong `Examples/ai_contract.json`.
+
+| Pha | Trường bắt buộc |
+|---|---|
+| Tạo run | `task` (`HLP-AI-01`/`HLP-AI-02`), `ticket_id`, `expected_ticket_version`, `requester_actor`, `idempotency_key`. Backend tự dựng input snapshot sau khi kiểm tra record ACL; client không gửi ACL thay server. |
+| Snapshot | `input_hash`, `ticket_version`, `acl_version`, `taxonomy_version` (AI-01), candidate/source version (AI-02), `schema_version`, `requested_by`, `created_at`. Chỉ chuyển field được phép; không đưa private note hoặc attachment vào mặc định. |
+| Trạng thái run | `queued`, `running`, `succeeded`, `failed`, `cancelled`, `stale`. Timeout/retry được giới hạn; worker không giữ nguyên payload nhạy cảm trong queue/log. |
+| Kết quả | AI-01: nhãn đa nhãn + queue candidates + confidence/abstention. AI-02: Top-5 candidate refs + source/version/snippet + insufficient-evidence. Cả hai có `model_version`, `schema_version`, input hash và provenance. |
+| Quyết định | `accept`/`reject` cùng `actor_id`, `reason`, `expected_ticket_version`. Accept tái kiểm tra ACL/version và gọi nghiệp vụ validator; reject/abstain không mutation ticket. |
+
+Run/result không còn fresh khi ticket, taxonomy/candidate version hoặc ACL thay đổi theo contract của chủ nguồn. Khi đó đánh dấu `stale`, không áp dụng; trước khi trả snippet vẫn lọc ACL lần nữa. Chi tiết cách biểu diễn `acl_version`, snapshot storage, retention và response envelope phải được TV1/TV3/TV4 chốt trong review contract.
+
 ## 7. Giao diện tích hợp và phụ thuộc
 
 | Module | Dữ liệu thuộc module nào | Hợp đồng cần xác nhận |
@@ -167,12 +208,36 @@ Không đánh dấu dependency là hoàn tất bằng mock. Mock chỉ dùng ki�
 
 ## 8. G0 gate và việc tiếp theo của Quân
 
-- [x] Ghi baseline sáu policy theo xác nhận của TV1 ngày 2026-12-27.
-- [ ] Đính kèm biên bản chính thức và danh sách người duyệt trước nghiệm thu.
-- [ ] Quân cùng Quang đối chiếu 5 MF nghiệp vụ, state transition, permission và các nhánh ngoại lệ với AC.
-- [ ] Quân chốt entity ownership, khóa/version/idempotency và phụ thuộc CRM/Documents/Users với chủ module.
-- [ ] Quân, Chiến và Đỉnh duyệt API AI chung; Chiến/Đỉnh xác nhận input/output/task-specific fields của riêng mỗi model.
-- [ ] Nhóm review ma trận FR–MF–AC, ERD, Data Dictionary và API contract; mọi ý kiến mở được gắn owner và hạn xử lý.
-- [ ] Chỉ sau review mới cập nhật bản này thành baseline đã duyệt và lập migration/API implementation cho G1.
+### 8.1. Phần TV1 đã chuẩn bị
 
-Điều kiện hiện tại: **G0 đang hoàn thiện**. Nhóm đã xác nhận baseline sáu policy; các chi tiết OPEN, biên bản chính thức, ERD/API review và dependency contracts vẫn phải hoàn tất trước khi khóa thiết kế. Tài liệu này không tuyên bố code nghiệp vụ đã chạy hoặc nghiệm thu đã đạt.
+| Đầu ra TV1 | Trạng thái | Giới hạn/bằng chứng |
+|---|---|---|
+| FR–MF–AC traceability cho HLP-FR-01..07 | Draft sẵn sàng review | Cần Quang và nhóm xác nhận workflow/test coverage. |
+| Baseline policy và danh sách chi tiết còn mở | Đã ghi theo xác nhận của TV1 về quyết định nhóm ngày 2026-12-27 | Biên bản và approver names chưa đính kèm; không giả lập tên người duyệt. |
+| ERD logic và Data Dictionary | Draft sẵn sàng review | Chưa physical schema; các open decisions/dependency contracts dưới đây ảnh hưởng phần tương ứng. |
+| API/AI integration contract | Draft sẵn sàng review | Chưa được TV2/TV3/TV4 xác nhận; URI là đề xuất, chưa phải route hiện có. |
+| ACL, version, audit, idempotency/concurrency constraints | Đã nêu ở mức thiết kế | Chưa có Ticket Core implementation hoặc test result. |
+
+### 8.2. Open items, owner và ảnh hưởng tới G1
+
+| ID | Open item | Owner phối hợp | Ảnh hưởng / điều kiện đóng |
+|---|---|---|---|
+| G0-OPEN-01 | Đính kèm biên bản, approver names và ngày duyệt của baseline | Quân/nhóm | Bắt buộc để chứng minh approval khi nghiệm thu; không cản việc commit tài liệu draft. |
+| G0-OPEN-02 | Chốt taxonomy definitions, owner/publish và label→queue mapping | Quân + Quang + Chiến | Chặn migration/seeder taxonomy và AI-01 label mapping; giữ nhãn/version relation ở mức thiết kế. |
+| G0-OPEN-03 | Chốt holiday source/owner, exact start/stop response/resolution clocks, policy change cho ticket đang mở | Quân + Quang | Chặn triển khai công thức SLA/calendar; không chặn Ticket CRUD/identity foundation độc lập. |
+| G0-OPEN-04 | Pause khi chờ bên thứ ba, escalation fallback recipient, lặp yêu cầu và reopen interaction | Quân + Quang | Chặn hoàn thiện scheduler/escalation behavior; baseline 50/80/100 và pause requester giữ nguyên. |
+| G0-OPEN-05 | Priority tie-break, queue mapping và target khi priority đổi trên ticket đang mở | Quân + Quang | Chặn tự động hóa priority/queue và recalculation policy; lưu priority/audit foundation vẫn khả thi. |
+| G0-OPEN-06 | Private note edit/delete/retention, team scope resolver, AI read purpose/ACL | Quân + Quang + chủ dữ liệu | Chặn các hành vi mở rộng; requester-deny, server-side ACL, no customer-channel leakage là invariant. |
+| G0-OPEN-07 | Reopen actors/states, mốc tính 5 ngày, SLA cycle sau reopen, xử lý ngoài cửa sổ | Quân + Quang | Chặn transition/reopen implementation hoàn chỉnh; không ghi đè history là invariant. |
+| G0-OPEN-08 | Users/CRM/Documents ownership và integration contracts | Quân + owner module tương ứng | Chặn foreign keys/end-to-end tích hợp; dùng reference boundary trong thiết kế, không tự tạo bản sao. |
+| G0-OPEN-09 | API/schema AI chung và task-specific fields | Quân + Chiến + Đỉnh; Quang review UI needs | Chặn tích hợp AI; không chặn core ticket backend độc lập. |
+| G0-OPEN-10 | Data floor/manifest/protocol feasibility cho AI-01 và AI-02 | Chiến (AI-01), Đỉnh (AI-02) | Chặn train/claim feasibility nếu thiếu dữ liệu hợp lệ; không chặn submit hồ sơ G0 với blocker trung thực. |
+
+### 8.3. Trạng thái gate và handoff
+
+- **G0 design package:** TV1 đã chuẩn bị để nhóm review/commit; chưa tuyên bố nhóm đã review ERD/API hoặc G0 được nghiệm thu hoàn toàn.
+- **Có thể commit/nộp ngay:** hồ sơ thiết kế với open-item register và trạng thái draft rõ ràng; kèm prototype thành viên chỉ khi đã review đúng phạm vi và ghi rõ mock/demo.
+- **Chưa được tuyên bố:** Ticket Core đã triển khai; API routes tồn tại; AI data floor đạt; model đã train; test matrix PASS; G0/G1 đã nghiệm thu.
+- **G1 handoff:** có thể bắt đầu phần nền không phụ thuộc open decisions (repo/module scaffolding, test harness, reference contracts). Chỉ xây taxonomy/SLA/reopen integration sau khi các open item liên quan được đóng và review.
+
+G0 chỉ chuyển **DONE** khi nhóm review/approve traceability, permission matrix, ERD, Data Dictionary, API contract và xử lý/ghi nhận ngoại lệ cho blocker; lưu bằng chứng review. Tài liệu này không chứng minh runtime hoặc kiểm thử đã hoàn thành.
