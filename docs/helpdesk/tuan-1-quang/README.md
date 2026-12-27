@@ -20,4 +20,8 @@ Prototype theo phân công Tuần 1 của phân hệ Helpdesk, đối chiếu m�
 
 - Đã kiểm tra logic JavaScript cho lọc ticket, phân biệt nội dung công khai/nội bộ, yêu cầu bổ sung, quay lại xử lý và chuỗi giải quyết, đóng, mở lại.
 - Bản G0 chạy trên trình duyệt với dữ liệu giả lập. Quyền theo vai trò chỉ dùng để minh họa giao diện. Hệ thống thật cần API, lưu trữ và kiểm tra quyền phía máy chủ.
+<<<<<<< Updated upstream
 - Các mốc SLA trên màn hình là dữ liệu minh họa. Lịch làm việc, điều kiện pause/resume, escalation, quyền đóng và cửa sổ mở lại cần được nhóm xác nhận trước khi đưa vào nghiệp vụ.
+=======
+- Các mốc SLA trên màn hình là dữ liệu minh họa, chưa được tính từ baseline nhóm ghi trong [CUSTOMIZATION.md](../../../Modules/Helpdesk/CUSTOMIZATION.md). Baseline giờ làm việc, targets, pause/escalation và cửa sổ reopen đã được ghi nhận tại tài liệu G0; các chi tiết còn mở vẫn cần chốt trước khi triển khai nghiệp vụ thật.
+>>>>>>> Stashed changes

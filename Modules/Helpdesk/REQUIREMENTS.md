@@ -208,10 +208,32 @@ Trao đổi giữa các phân hệ phải có mã hồ sơ nguồn, mã yêu c�
 
 ## 9. Giả định, giới hạn và điểm cần chốt
 
-- Cần chốt mức ưu tiên, lịch SLA và thời gian chờ xác nhận.
+- Baseline Ticket Taxonomy, Priority, SLA Calendar, Pause/Escalation, Private Note và một phần Reopen Policy được nhóm xác nhận qua TV1 ngày 2026-12-27; xem mục 9.1. Biên bản họp chính thức chưa được đính kèm.
 - Tổng đài, mạng xã hội và hỗ trợ từ xa cần phạm vi tích hợp riêng.
 - Các ngưỡng, biểu mẫu, chính sách và phân quyền chi tiết cần chủ nghiệp vụ phê duyệt trước khi triển khai hoặc nghiệm thu.
 - Các yêu cầu cần đối chiếu quy định chuyên ngành hoặc nhà cung cấp phải được xác nhận riêng; tài liệu này không xác nhận tuân thủ pháp lý hay chứng nhận tích hợp.
+
+### 9.1. Baseline policy được nhóm xác nhận
+
+Các giá trị sau được ghi nhận theo xác nhận của TV1 rằng nhóm đã duyệt ngày 2026-12-27. Đây là policy baseline cho đồ án, không phải cam kết dịch vụ thực tế. Đính kèm biên bản chính thức và danh sách người duyệt trước nghiệm thu cuối.
+
+| Policy | Baseline được xác nhận |
+|---|---|
+| Ticket Taxonomy | Taxonomy có version, hỗ trợ nhiều nhãn; queue là trường riêng; AI chỉ đề xuất, người có quyền xác nhận. Nhãn: `Access & permissions`, `Incident/bug`, `Data issue`, `Configuration/service request`, `How-to`, `Other/unknown`. |
+| SLA Calendar | Múi giờ `Asia/Ho_Chi_Minh`; thứ Hai–thứ Sáu 08:00–12:00 và 13:00–17:00; cuối tuần/ngày lễ không tính giờ; không có trực 24/7. Mục tiêu theo giờ làm việc, theo thứ tự phản hồi/giải quyết: P1 1h/8h, P2 4h/16h, P3 8h/40h, P4 16h/80h. |
+| Pause & Escalation | Pause tại `Waiting for requester` sau public request; resume khi requester public reply. Không pause vì xử lý nội bộ hoặc ngoài giờ. Cảnh báo 50% cho assignee, 80% cho team lead, 100% ghi breach và báo team lead; không tự reassignment; retry không gửi trùng. |
+| Priority | P1 Critical: luồng trọng yếu ngừng, ảnh hưởng nhiều người, không workaround. P2 High: chức năng quan trọng lỗi, tác động đáng kể, workaround hạn chế. P3 Normal: tác động giới hạn, có workaround. P4 Low: hỏi đáp/yêu cầu nhỏ, không chặn công việc. Nhân viên hỗ trợ đặt; team lead override có lý do; AI chỉ đề xuất. |
+| Private Note | Requester không đọc/ghi. Support agent thuộc team/queue của ticket và team lead cùng phạm vi được đọc/ghi. Attachment kế thừa visibility; không xuất qua customer response/email/export; AI chỉ đọc nếu ACL và mục đích cụ thể được duyệt. |
+| Reopen Policy | Cùng vấn đề reopen ticket cũ trong 5 ngày làm việc, bắt buộc lý do. Actor/trạng thái được reopen, mốc tính cửa sổ, SLA sau reopen và xử lý ngoài cửa sổ vẫn cần chốt. |
+
+### 9.2. Chi tiết còn mở trước khi khóa G0
+
+- Taxonomy: định nghĩa/ranh giới giữa nhãn, taxonomy owner, mapping nhãn–queue và cách phát hành version.
+- SLA: nguồn/owner cập nhật ngày lễ; sự kiện chính xác start/stop response và resolution clock; hiệu lực policy mới trên ticket đang mở.
+- Pause/escalation: pause khi chờ bên thứ ba, fallback recipient, và trạng thái SLA khi reopen.
+- Priority: tie-break khi impact/urgency không khớp, queue mapping và thay đổi SLA cho ticket đang mở.
+- Private note: sửa/xóa/retention, cách xác định team scope và phê duyệt AI-specific.
+- Reopen: actor/trạng thái đủ điều kiện, mốc bắt đầu tính 5 ngày và SLA cycle sau reopen.
 
 ## 10. Điều kiện hoàn thành bộ yêu cầu
 
@@ -235,7 +257,7 @@ Trao đổi giữa các phân hệ phải có mã hồ sơ nguồn, mã yêu c�
 | HLP-FR-04 / HLP-MF-04 | [Odoo 18: Service level agreements (SLA)](https://www.odoo.com/documentation/18.0/applications/services/helpdesk/overview/sla.html) | Dùng làm căn cứ đối tượng/thao tác liên quan; RQ-CORE-04 bên dưới là hợp đồng hiện thực ERP.Core. Chi tiết policy chưa được nguồn chứng minh phải chốt trước code. |
 | HLP-FR-05 / HLP-MF-05 | [Odoo 18: Close tickets](https://www.odoo.com/documentation/18.0/applications/services/helpdesk/advanced/close_tickets.html) | Dùng làm căn cứ đối tượng/thao tác liên quan; RQ-CORE-05 bên dưới là hợp đồng hiện thực ERP.Core. Chi tiết policy chưa được nguồn chứng minh phải chốt trước code. |
 
-**Các điểm phải có xác nhận G0:** Taxonomy ticket, SLA business calendar và điều kiện pause/escalation, priority, quyền private note và reopen. Không cho model tự đặt SLA/hứa thời gian giải quyết.
+**G0:** Baseline policy được ghi tại mục 9.1 theo xác nhận của nhóm ngày 2026-12-27; các chi tiết còn mở tại mục 9.2 phải được chốt trước khi khóa ERD/API hoặc triển khai. Không cho model tự đặt SLA/hứa thời gian giải quyết.
 
 Nguồn/cảnh báo vòng đời được quản lý tại [REFERENCE_SOURCES.md](../../REFERENCE_SOURCES.md). Các nguồn chỉ là mục lục không được dùng làm bằng chứng cho approval, công thức hoặc chính sách chi tiết. Với phần chuyển thể từ phần mềm khác, chỉ kế thừa hành vi đã nêu, không tuyên bố target giống toàn bộ sản phẩm.
 
@@ -247,9 +269,9 @@ Mỗi dòng là hợp đồng bổ sung bắt buộc cho MF tương ứng. Dữ 
 | --- | --- | --- | --- |
 | HLP-RQ-CORE-01 / HLP-MF-01 | Channel/source ID, subject, description, customer và received_at. | Chống tạo trùng nguồn; nhãn AI không thay scope/consent hoặc SLA. | Cùng email nhận lại chỉ tạo một ticket; email ngoài dịch vụ được review/unknown. |
 | HLP-RQ-CORE-02 / HLP-MF-02 | Team/agent, skills, availability, queue và ownership version. | Assignment có quyền; manual override có lý do; không bỏ hàng đợi khi model lỗi. | Ticket phân công đồng thời không có hai owner trái policy; nhóm gợi ý hết khả dụng phải loại. |
-| HLP-RQ-CORE-03 / HLP-MF-03 | Conversation, attachments, solution evidence và source visibility. | Public reply/private note tách biệt; tài liệu gợi ý vẫn kiểm tra ACL. | Nhân viên không được gửi private note hoặc nguồn khách B cho khách A. |
-| HLP-RQ-CORE-04 / HLP-MF-04 | SLA calendar, start/pause/resume conditions, deadline và priority policy. | Business hours/timezone chuẩn; priority không tự suy ra từ cảm xúc model. | Ticket qua ngày nghỉ và pause vẫn tính đúng theo policy; retry escalation không gửi lặp. |
-| HLP-RQ-CORE-05 / HLP-MF-05 | Resolution, customer confirmation, close/reopen reason và history. | Resolved và closed tách nếu policy yêu cầu; reopening giữ cùng hồ sơ. | Khách phản hồi sau close mở lại đúng ticket, không mất lịch sử và không giả SLA đã đạt. |
+| HLP-RQ-CORE-03 / HLP-MF-03 | Conversation, attachments, solution evidence và source visibility; private note role/scope theo mục 9.1. | Public reply/private note tách biệt; attachment kế thừa visibility; mọi endpoint/export/email kiểm tra ACL. | Requester không đọc private note; nhân viên không gửi private note hoặc nguồn khách B cho khách A. |
+| HLP-RQ-CORE-04 / HLP-MF-04 | SLA calendar, targets P1–P4, start/pause/resume, deadline và escalation theo mục 9.1. | Business hours/timezone chuẩn; priority không tự suy ra từ cảm xúc model; retry cảnh báo idempotent. | Ticket qua ngày nghỉ/pause tính đúng theo policy; cảnh báo 50/80/100 đúng recipient, không gửi lặp. |
+| HLP-RQ-CORE-05 / HLP-MF-05 | Resolution, customer confirmation, close/reopen reason và history; cửa sổ reopen baseline 5 ngày làm việc theo mục 9.1. | Reopen giữ đúng hồ sơ/lịch sử; chi tiết actor, trạng thái và SLA cycle theo mục 9.2. | Reopen có lý do trong cửa sổ không xóa SLA/giải pháp cũ; không giả SLA đã đạt. |
 
 Không đạt nếu chỉ có tạo/sửa/xóa bảng: phải trình diễn từng điều kiện trên, cập nhật trạng thái và tích hợp với hồ sơ nguồn thực; chỗ tích hợp chưa có phải ghi pending và không tự đánh dấu thành công bằng mock. Mock chỉ dùng ở kiểm thử hợp đồng, không dùng để tuyên bố end-to-end hoàn tất.
 
